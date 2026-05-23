@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+@theme {
+  /* Warm editorial palette — cream canvas, forest primary, terracotta accent. */
+  --color-canvas: #f7f4ed;
+  --color-surface: #fffefb;
+  --color-surface-sunk: #f1ece1;
+  --color-ink: #1a2620;
+  --color-ink-muted: #5b6863;
+  --color-ink-soft: #8a958f;
+  --color-line: #e6dfd0;
+  --color-line-strong: #cfc6b1;
+
+  --color-forest: #0e5a45;
+  --color-forest-hover: #0a4736;
+  --color-forest-tint: #e1ede7;
+
+  --color-terracotta: #c2553e;
+  --color-terracotta-tint: #f7e4dc;
+
+  --color-amber: #d9a441;
+  --color-amber-tint: #faecd0;
+
+  --color-rose: #a8311a;
+  --color-rose-tint: #f6dcd5;
+
+  --color-protein: #c2553e;
+  --color-carbs: #d9a441;
+  --color-fat: #3d7b72;
+
+  --font-display:
+    var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans:
+    var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+
+  --shadow-card:
+    0 1px 0 0 rgb(26 38 32 / 0.04),
+    0 8px 24px -16px rgb(26 38 32 / 0.18);
+  --shadow-floating:
+    0 1px 0 0 rgb(26 38 32 / 0.04),
+    0 18px 48px -24px rgb(26 38 32 / 0.32);
+}
+
+html,
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+body {
+  min-height: 100vh;
+  font-feature-settings: "ss01", "ss02", "cv11";
+}
+
+.font-display {
+  font-optical-sizing: auto;
+}
+
+/* Hero numerics: tabular figures, slightly tighter tracking, opsz hint. */
+.numeric-display {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum", "lnum";
+  letter-spacing: -0.02em;
+}
+
+/* Italic accent — used sparingly for editorial moments. */
+.serif-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-feature-settings: "ss01";
+}
+
+/* Subtle dot-grain that lifts the cream. */
+.canvas-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+  background-image: radial-gradient(
+    rgb(26 38 32 / 0.028) 1px,
+    transparent 1px
+  );
+  background-size: 3px 3px;
+}
+
+/* Soft radial glow that sits behind the hero's ring. Adds atmosphere without
+   announcing itself. */
+.hero-glow {
+  position: relative;
+  isolation: isolate;
+}
+.hero-glow::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -10%;
+  top: -15%;
+  width: 60%;
+  height: 130%;
+  background: radial-gradient(
+    closest-side,
+    rgb(14 90 69 / 0.10),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* Hand-drawn-feeling rule used as a flourish under the wordmark, etc. */
+.serif-rule {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+  vertical-align: middle;
+}
+
+/* Staggered intro reveals. Components opt in with `.reveal` and an inline
+   --reveal-delay; the keyframe handles opacity + transform. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal {
+  animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Hide native number-input spinners. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+::selection {
+  background: var(--color-forest-tint);
+  color: var(--color-forest);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Button press affordance. Apply via `.press` on tactile actions. */
+.press {
+  transition:
+    transform 120ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+.press:active {
+  transform: translateY(1px) scale(0.99);
+}
