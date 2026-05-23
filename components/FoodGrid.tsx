@@ -2,9 +2,17 @@
 
 import { useMemo } from "react";
 import { FOODS } from "@/lib/foods";
+import type { MealCategory } from "@/lib/types";
 import { FoodCard } from "./FoodCard";
 
-export function FoodGrid({ query }: { query: string }) {
+export function FoodGrid({
+  query,
+  meal,
+}: {
+  query: string;
+  /** Forwarded to each card so backfill adds go into the selected meal. */
+  meal?: MealCategory;
+}) {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return FOODS;
@@ -29,11 +37,15 @@ export function FoodGrid({ query }: { query: string }) {
     );
   }
 
+  // Container queries (not viewport breakpoints) so the grid adapts whether
+  // it's full-width on /today or pinned to the right pane on /history.
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {filtered.map((f) => (
-        <FoodCard key={f.id} food={f} />
-      ))}
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-3 @md:grid-cols-2 @xl:grid-cols-3 @4xl:grid-cols-4">
+        {filtered.map((f) => (
+          <FoodCard key={f.id} food={f} meal={meal} />
+        ))}
+      </div>
     </div>
   );
 }

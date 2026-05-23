@@ -62,13 +62,16 @@ else runs in the browser.
 ```
 app/
   layout.tsx              Root layout, font setup, metadata
-  page.tsx                Single page — composes header, summary, add-food, log
+  page.tsx                Today — composes header, summary, add-food, log
+  history/page.tsx        Past days — month calendar + selected-day view
   globals.css             Tailwind entry + @theme tokens + grain + reveal anim
   api/nutrition/
     text/route.ts         POST: { description } -> NutritionEstimate
     image/route.ts        POST: multipart image (+ optional note) -> NutritionEstimate
 components/
-  AppHeader.tsx           Wordmark + tagline + today's date
+  AppHeader.tsx           Wordmark + Today/History nav + wall-clock date
+  Nav.tsx                 Two-link nav (Today · History) with active underline
+  MonthCalendar.tsx       Month grid with per-day kcal totals + zone tints
   DailySummary.tsx        Hero card: kcal, ring, status, macro bars, goal editor
   CalorieRing.tsx         SVG ring with quarter ticks, glow, overshoot pip
   MacroBars.tsx           Three macro bars w/ targets, animates fill, overshoot tail
@@ -96,8 +99,9 @@ lib/
   gemini.ts               Server-only Gemini REST client + structured-output schema
   nutritionClient.ts      Browser fetch helpers for the two nutrition routes
   hooks/
-    useFoodLog.ts         useTodayLog + add/update/remove + meal mutations
+    useFoodLog.ts         useLogForDate / useTodayLog / useEntriesInRange + mutations
     useTodayTotals.ts     computeTotals() pure reducer
+    useTargetDate.ts      Context for which date the add-food flow writes to
 docs/                     Dated decision logs, including the Ralph design pass
 .agents/skills/
   frontend-design/        Design-quality skill applied during the design pass
@@ -170,9 +174,9 @@ Dexie v1 schema: `logEntries: "id, date, timestamp, foodId"` —
 ## Next steps
 
 - **Deploy to Vercel** — add a project, set `GEMINI_API_KEY`, push.
-- **Food history charts** — entries are date-keyed, so a calendar view and
-  7/30-day trend lines for kcal + macros come "for free" on top of the
-  existing store.
+- **History trends** — the `/history` page browses any past day. Adding
+  7- / 30-day trend lines (kcal over time, macro mix) drops in on top of
+  `useEntriesInRange()` with no schema change.
 - **User preferences** — surface the macro-split editor in `GoalEditor`,
   add weight, units (kcal/kJ), and theme.
 - **Barcode scanning** — wire a barcode scanner (`@zxing/browser` or a PWA

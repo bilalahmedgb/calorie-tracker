@@ -30,6 +30,17 @@ so AI nutrition lookup works without exposing the key.
   subtotals. Each entry is a card with a ± serving stepper, a "move to
   meal" menu, and a remove button. Legacy entries without a `mealCategory`
   field fall back to a time-of-day inference, so nothing gets lost.
+- **History view** — `/history` opens a month calendar (per-day kcal totals
+  tinted by zone — under / close / over the goal) with a side pane that
+  shows the selected day's summary and meal-grouped entries. Date is
+  reflected in the URL so days are linkable. Today and History are linked
+  via a small nav in the wordmark.
+- **Backfill missed days** — Add-food on `/history` writes to the
+  *selected* date, not today. The card retitles to "Log to Friday, May 15"
+  in backfill mode and the Quick-add tab shows a meal-chip toggle so
+  one-tap adds land in the right meal section. Timestamps are anchored on
+  the target date at the meal's natural hour with current `mm:ss` as a
+  tiebreak so successive backfills sort correctly.
 
 **Technical:** Next.js 15 + React 19, TypeScript strict, Tailwind CSS v4
 with design tokens declared via `@theme`, Dexie for IndexedDB,
@@ -71,10 +82,9 @@ without migrations.
 
 - **Deploy to Vercel.** Create the project, set `GEMINI_API_KEY`, push. The
   app is fully ready — no Node-only deps, no edge-incompatible work.
-- **Food-history charts.** Entries are already date-keyed, so a calendar
-  view and 7- / 30-day trend lines for kcal + macros land on top of the
-  existing store with no schema change. The hero `<DailySummary>`
-  generalises naturally to a "for any date" component.
+- **History trend lines.** The `/history` page is live for day-by-day
+  browsing; the next layer is 7- and 30-day trends (kcal over time, macro
+  mix) on top of `useEntriesInRange()`. No schema change needed.
 - **User preferences.** Surface the macro-split editor inside `GoalEditor`,
   let the user pick weight units (kg / lb), kcal / kJ, and a light / dark
   theme. (Dark theme is one `@media (prefers-color-scheme)` block away

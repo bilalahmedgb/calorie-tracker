@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { addEstimatedFood } from "@/lib/hooks/useFoodLog";
+import { useTargetDate } from "@/lib/hooks/useTargetDate";
 import { MEAL_CATEGORIES, inferMealCategory } from "@/lib/meal";
 import type {
   EstimateConfidence,
@@ -22,10 +23,15 @@ export function EstimateResults({
   estimate: NutritionEstimate;
   onAdded: (count: number) => void;
 }) {
+  const targetDate = useTargetDate();
   const [selected, setSelected] = useState<Set<number>>(
     () => new Set(estimate.items.map((_, i) => i)),
   );
-  const [meal, setMeal] = useState<MealCategory>(() => inferMealCategory());
+  // Backfilling defaults to Snack (neutral); today's flow defaults to the
+  // meal inferred from the current clock.
+  const [meal, setMeal] = useState<MealCategory>(() =>
+    targetDate ? "Snack" : inferMealCategory(),
+  );
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
@@ -53,7 +59,7 @@ export function EstimateResults({
     try {
       const items = estimate.items.filter((_, i) => selected.has(i));
       for (const item of items) {
-        await addEstimatedFood(item, meal);
+        await addEstimatedFood(item, meal, targetDate);
       }
       onAdded(items.length);
     } catch {
@@ -63,7 +69,6 @@ export function EstimateResults({
     }
   };
 
-  // Subtotal of currently selected items, surfaced above the CTA.
   const subtotalKcal = Math.round(
     estimate.items.reduce(
       (acc, item, i) => (selected.has(i) ? acc + item.calories : acc),

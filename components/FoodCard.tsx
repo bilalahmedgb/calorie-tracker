@@ -2,13 +2,22 @@
 
 import { useState } from "react";
 import { addFood } from "@/lib/hooks/useFoodLog";
-import type { Food } from "@/lib/types";
+import { useTargetDate } from "@/lib/hooks/useTargetDate";
+import type { Food, MealCategory } from "@/lib/types";
 
-export function FoodCard({ food }: { food: Food }) {
+export function FoodCard({
+  food,
+  meal,
+}: {
+  food: Food;
+  /** Override meal when in backfill mode (set by QuickAddPanel selector). */
+  meal?: MealCategory;
+}) {
+  const targetDate = useTargetDate();
   const [added, setAdded] = useState(false);
 
   const handleAdd = async () => {
-    await addFood(food);
+    await addFood(food, 1, meal, targetDate);
     setAdded(true);
     setTimeout(() => setAdded(false), 900);
   };
@@ -55,12 +64,10 @@ export function FoodCard({ food }: { food: Food }) {
         </span>
       </div>
 
-      {/* Ghost-style add button — outlined in the resting state, fills with
-          forest on hover. Lightens the look across a dense grid of cards. */}
       <button
         type="button"
         onClick={handleAdd}
-        aria-label={`Add ${food.name} to today's log`}
+        aria-label={`Add ${food.name} to log`}
         className={`press mt-4 inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium ${
           added
             ? "border-forest bg-forest-tint text-forest"
@@ -82,7 +89,10 @@ export function FoodCard({ food }: { food: Food }) {
           </>
         ) : (
           <>
-            <span aria-hidden="true" className="text-ink-soft group-hover:text-white">
+            <span
+              aria-hidden="true"
+              className="text-ink-soft group-hover:text-white"
+            >
               +
             </span>
             Add to log
